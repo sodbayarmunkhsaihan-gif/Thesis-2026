@@ -73,7 +73,7 @@ Priority: **Must** = required for the planned minimum viable product.
 
 ## 5. User interface and workflow
 
-The first version will use a simple interface focused on reading the story and making decisions. The player will be able to start a new game, view the current narrative, enter or select an action, and continue playing. Save and load controls will allow the player to continue a previous session.
+The first version will use a simple interface focused on reading the story and making decisions. The player will be able to start a new game, view the current narrative, select an available action, and continue playing. Save and load controls will allow the player to continue a previous session.
 
 The initial workflow is:
 
@@ -108,3 +108,155 @@ Exact response-time targets and supported session sizes will be defined after th
 | What should happen when the LLM returns incorrect or unusable output? | Can interrupt gameplay or produce inconsistent results. | Student | Validate the response and provide a retry or error-handling path. |
 
 
+## 8. Initial technical specification proposal
+
+### Proposed solution
+
+The proposed system is a browser-based text adventure application developed using Python and Streamlit.
+
+The application consists of a user interface, a game engine, a world-state management component, persistent storage, and an LLM integration component.
+
+The player interacts with the game by selecting available actions. The game engine validates each action according to the current world state and applies valid changes.
+
+The application maintains structured information about characters, locations, objects, inventory, and important events. This information is stored separately from the generated narrative.
+
+The story uses the current world state. The LLM receives relevant information before generating the next part.
+
+The application controls game rules and state changes, while the LLM generates descriptions, dialogue, and narrative content.
+
+The player can manually save and load game progress using SQLite.
+
+The first implementation will focus on a small, predefined game world with a main quest and a fixed ending. This provides a controlled environment for testing consistency and comparing context-management approaches.
+
+### Technology direction
+
+| Area | Candidate technology / approach | Reason for consideration | Open question / risk |
+|---|---|---|---|
+| Programming language | Python | Readable syntax and suitable libraries for LLM integration and testing | Basic Python skills must be developed. |
+| User interface | Streamlit | Supports browser-based applications without a separate frontend | Interface and session handling must be tested. |
+| Game logic | Python modules | Allows game rules and validation to be tested independently | Supported actions and game rules must be defined. |
+| World-state representation | Python data structures and JSON | Provides structured and readable game information | The exact data structure must be designed. |
+| Data storage | SQLite | Lightweight database suitable for saving and loading game sessions | Data restoration and storage reliability must be tested. |
+| LLM integration | API-based or local LLM | Supports flexible narrative generation | Model selection depends on cost, quality, and hardware requirements. |
+| Automated testing | pytest | Supports repeatable tests for game rules and state changes | Test scenarios and expected results must be defined. |
+| Version control | Git and GitHub | Tracks source code and documentation changes | Private credentials must remain outside the repository. |
+
+### Initial architecture sketch
+
+```mermaid
+flowchart TD
+    P[Player] <--> UI[Streamlit Interface]
+    UI <--> GE[Python Game Engine]
+    GE <--> WS[World State]
+    WS <--> DB[(SQLite Database)]
+    GE <--> LI[LLM Integration]
+    LI <--> LM[Language Model]
+```
+
+The user interface displays the narrative, available actions, inventory, and save/load controls.
+
+The game engine validates player actions, applies game rules, and controls changes to the world state.
+
+The world-state component maintains structured information about the current game world.
+
+The SQLite database stores saved game sessions and allows the application to restore previous progress.
+
+The LLM integration component prepares relevant context, communicates with the selected language model, and returns generated narrative to the application.
+
+### World-state representation
+
+The proposed world-state model contains:
+
+- The player's current location and inventory.
+- Locations and their connections.
+- Characters and their current states.
+- Objects and their locations or owners.
+- Important events and quest progress.
+
+For example, when the player collects a key, the application updates the ownership of the key and adds it to the player's inventory.
+
+The updated information is provided to the LLM before generating the next part of the story.
+
+The exact structure of the world-state model will be defined and tested during implementation.
+
+### Deterministic and delegated responsibilities
+
+| Responsibility | Responsible component |
+|---|---|
+| Process selected player actions | Game engine |
+| Validate actions against game rules | Game engine |
+| Update the world state | Game engine |
+| Record important events | World-state component |
+| Check quest completion | Game engine |
+| Save and restore game sessions | Persistent storage component |
+| Prepare relevant game context | LLM integration component |
+| Generate descriptions and dialogue | Language model |
+| Handle invalid or contradictory output | Application |
+
+Deterministic operations are controlled by the application to ensure predictable and reliable state changes.
+
+Creative narrative generation is delegated to the LLM.
+
+The LLM does not have direct permission to modify the authoritative world state.
+
+### Context-management approaches
+
+Two context-management approaches will be investigated and compared.
+
+**Approach A — Conversation-history-based context**
+
+The LLM receives previous conversation messages, player actions, and relevant game information.
+
+This approach preserves earlier narrative details, but the amount of context may increase during longer sessions.
+
+**Approach B — Structured world-state context**
+
+The LLM receives selected structured information about the current location, inventory, characters, objects, important events, and the current player action.
+
+This approach aims to reduce unnecessary context and provide relevant game facts more efficiently.
+
+Both approaches will use the same game engine, world-state model, and validation rules.
+
+The exact information included in each approach will be defined before the evaluation.
+
+### Evaluation plan
+
+Both context-management approaches will be evaluated using the same initial game state, predefined player actions, and comparable model settings.
+
+The evaluation will focus on:
+
+- **Consistency:** The number and rate of contradictions in generated narrative responses.
+- **Token usage:** The amount of input and output tokens used during narrative generation.
+- **Scalability:** Changes in consistency and token usage as the number of game turns increases.
+
+Generated narrative responses will be compared with the expected world state.
+
+Contradictions will be recorded before any correction or retry to support a fair comparison.
+
+Automated tests will also verify action validation, state changes, and save/load functionality.
+
+The exact number of test scenarios, session lengths, and repetitions will be defined during implementation.
+
+### Feasibility and technical risks
+
+| Risk / assumption | Validation planned for semester 2 | Fallback approach |
+|---|---|---|
+| Streamlit supports the required gameplay interface. | Build a small prototype with narrative display and action buttons. | Simplify the interface while preserving the game logic. |
+| The structured world-state model supports consistent state changes. | Implement a small game world and test valid and invalid actions. | Reduce the complexity of the initial world model. |
+| SQLite can reliably save and restore game progress. | Save a session, load it, and compare the restored state with the original state. | Use a simpler database structure with complete state snapshots. |
+| The selected LLM generates suitable narrative content. | Test narrative generation using representative game situations. | Investigate another suitable model or provider. |
+| Narrative contradictions can be detected. | Test responses containing known contradictions. | Limit automatic detection to selected contradiction types and use manual evaluation for other cases. |
+| Both context approaches can be compared fairly. | Use the same game scenarios, player actions, and evaluation criteria. | Reduce the number of scenarios while maintaining comparable conditions. |
+| The project can be completed within one semester. | Develop and test the core gameplay loop before adding further features. | Reduce the size of the game world and simplify optional interface elements. |
+
+### Semester-2 implementation plan
+
+| Period | Planned activities | Expected result |
+|---|---|---|
+| Weeks 1–2 | Learn Python fundamentals, investigate LLM options, and test the proposed technologies. | Initial technology choices and feasibility results. |
+| Weeks 3–4 | Design the world-state model and implement game rules and action validation. | A basic playable adventure without LLM integration. |
+| Weeks 5–6 | Develop the Streamlit interface and SQLite save/load functionality. | Interactive gameplay with persistent game progress. |
+| Weeks 7–8 | Integrate the selected LLM and implement narrative generation and error handling. | A working AI-powered text adventure. |
+| Weeks 9–10 | Implement both context-management approaches and investigate contradiction detection. | Two approaches ready for evaluation. |
+| Weeks 11–12 | Test game functionality and compare consistency, token usage, and scalability. | Evaluation results and identified limitations. |
+| Weeks 13–14 | Fix remaining problems, improve the application, and update documentation. | A tested minimum viable product. |
