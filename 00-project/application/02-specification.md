@@ -132,7 +132,7 @@ The first implementation will focus on a small, predefined game world with a mai
 
 | Area | Candidate technology / approach | Reason for consideration | Open question / risk |
 |---|---|---|---|
-| Programming language | Python | Readable syntax and suitable libraries for LLM integration and testing | Basic Python skills must be developed. |
+| Programming language | Python | Readable syntax and suitable libraries for LLM integration and testing | Python skills must be developed. |
 | User interface | Streamlit | Supports browser-based applications without a separate frontend | Interface and session handling must be tested. |
 | Game logic | Python modules | Allows game rules and validation to be tested independently | Supported actions and game rules must be defined. |
 | World-state representation | Python data structures and JSON | Provides structured and readable game information | The exact data structure must be designed. |
@@ -253,7 +253,7 @@ The exact number of test scenarios, session lengths, and repetitions will be def
 
 | Period | Planned activities | Expected result |
 |---|---|---|
-| Weeks 1–2 | Learn Python fundamentals, investigate LLM options, and test the proposed technologies. | Initial technology choices and feasibility results. |
+| Weeks 1–2 | Learn Python more, investigate LLM options, and test the proposed technologies. | Initial technology choices and feasibility results. |
 | Weeks 3–4 | Design the world-state model and implement game rules and action validation. | A basic playable adventure without LLM integration. |
 | Weeks 5–6 | Develop the Streamlit interface and SQLite save/load functionality. | Interactive gameplay with persistent game progress. |
 | Weeks 7–8 | Integrate the selected LLM and implement narrative generation and error handling. | A working AI-powered text adventure. |
