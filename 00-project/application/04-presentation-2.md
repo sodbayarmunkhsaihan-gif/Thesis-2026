@@ -1,105 +1,122 @@
 # Implementation of a Consistent Dynamic Game World in a Text Adventure Based on Large Language Models
 
-Author: Sodbayar Munkhsaikhan
-
-Neptun: KO4NHK
-
-Supervisor: Gábor OLÁH
-
+Author: Sodbayar Munkhsaikhan\
+Neptun: KO4NHK\
+Supervisor: Gábor OLÁH\
 Project ID: 2026-OG-02
 
 ---
 
-## Specification Summary
-
-**Problem**
-- Large Language Models can generate interactive stories, but may forget previous events or produce contradictory descriptions.
-- This can make the game world inconsistent, especially during longer sessions.
-
-**Goal**
-- Build a single-player text adventure with a consistent game world.
-- Let the LLM generate stories while the application controls game facts.
-
-**Main Features**
-- Player actions and world-state updates.
-- Hybrid interaction: predefined choices and free-text commands.
-- Action validation, consistency checking, and automatic progress saving.
+[prmd.atom-forge.eu/docs](https://prmd.atom-forge.eu/docs)
 
 ---
 
-## Main User Journeys
+## Specification summary
 
-**1. Start an Adventure**
-- The player starts a new game or loads saved progress.
-- The system displays the current location and story.
+**Problem and motivation**
+- LLM-generated narratives may contradict previous events.
+- Maintaining consistency becomes harder during longer sessions.
 
-**2. Explore and Interact**
-- The player selects an action or enters a text command.
-- The application validates the action and updates the world state.
-- The LLM generates a story based on the updated state.
+**Project objective**
+- Develop a dynamic AI-based text adventure.
+- Manage important world information separately from the narrative.
 
-**3. Continue the Adventure**
-- The application automatically saves accepted changes.
-- The player can return and continue from the saved state.
-
-**Error Handling**
-- Invalid actions do not change the world state.
-- Failed LLM requests do not overwrite saved game facts.
-  
----
-
-
-## Main Requirements and Business Rules
-
-**Functional Requirements**
-- **FR1 — Game Management:** Start a new adventure or restore saved progress.
-- **FR2 — Player Interaction:** Support predefined choices and free-text commands.
-- **FR3 — State Management:** Track locations, inventory, objects, and important events.
-- **FR4 — Action Validation:** Check actions against the current game rules before updating the state.
-- **FR5 — Story Generation:** Generate narrative text using relevant world-state information.
-- **FR6 — Persistence:** Automatically save accepted changes and restore them later.
-
-**Business Rules**
-- **BR1:** The application is the authoritative source of game-world facts.
-- **BR2:** Invalid actions must not modify the world state.
-- **BR3:** LLM-generated text cannot directly change stored game facts.
-- **BR4:** Restoring a game must preserve previously accepted actions and events.
+**Planned scope**
+- Predefined game world with a main quest.
+- Player action choices and manual save/load.
+- Comparison of two context-management approaches.
 
 ---
 
+## Main user journeys and requirements
 
-## Non-Functional Requirements and Acceptance Criteria
+**Start and play an adventure**
+- Start a new game and initialise the world state.
+- Read the generated story and select an available action.
+- Validate the action and update the world state.
+- Generate the next narrative using updated information.
 
-**Non-Functional Requirements**
-- **Consistency:** Generated stories should agree with the stored world state.
-- **Reliability:** Invalid actions and LLM failures must not corrupt game data.
-- **Usability:** Players should easily understand available actions and game progress.
-- **Persistence:** Saved progress must remain available between sessions.
-- **Efficiency:** Context sent to the LLM should avoid unnecessary information.
+**Save and load a game**
+- Manually save the current game state.
+- Load saved progress and continue the adventure.
 
-**Acceptance Criteria — How Success Will Be Tested**
-- Invalid actions leave the world state unchanged.
-- Save/load restores location, inventory, object states, and important events.
-- Both input methods produce the same result for equivalent valid actions.
-- Contradictions are recorded during predefined test scenarios.
-- Token usage is measured for both context-management approaches.
+**Error handling**
+- Reject invalid actions and allow failed LLM requests to be retried.
 
 ---
 
+## Functional requirements
 
-## Initial Technical Proposal
+- **Game management:** Start a new adventure and initialise the world state.
+- **Player interaction:** Select actions that influence the game world.
+- **State management:** Maintain structured world information and important events.
+- **Narrative generation:** Generate stories using relevant world-state information.
+- **Consistency:** Validate actions and prevent invalid state changes.
+- **Persistence and feedback:** Manually save/load progress and display understandable feedback.
 
-**Proposed Technology Stack**
-- **Python:** Main programming language for game logic and state management.
-- **Streamlit:** Browser-based interface for story display, player input, and inventory.
-- **SQLite:** Local database for automatic saving and restoring game progress.
-- **LLM API:** Generates descriptions and dialogue using the current game context.
-- **GitHub:** Version control for source code and project documentation.
+---
 
-**Main Design Decisions**
-- Separate the game rules and stored world state from LLM-generated text.
-- Support both predefined actions and free-text commands.
-- Use a small, predefined game world with a main quest and ending.
-- Keep LLM integration separate so different models can be tested later.
+## Business rules and quality requirements
+
+**Business rules**
+- The application controls the authoritative world state.
+- Player actions must be validated before state changes.
+- Characters and objects must have logically consistent states.
+- Generated narrative must not override stored game facts.
+
+**Quality requirements**
+- Usability through a first-time player test.
+- Reliability through state-management and save/load tests.
+- Efficiency through context size and token usage comparison.
+
+---
+
+## Initial technical proposal
+
+**Proposed technology stack**
+
+- **Python:** Game logic and world-state management.
+- **Streamlit:** Browser-based game interface.
+- **JSON:** Structured representation of game information.
+- **SQLite:** Persistent storage for manual save/load.
+- **LLM API or local model:** Dynamic narrative generation.
+- **pytest:** Automated testing of game rules.
+- **Git and GitHub:** Version control and documentation.
+
+The final LLM selection depends on cost, quality, and feasibility.
+
+---
+
+## Initial system architecture
+
+```mermaid
+flowchart TD
+    P[Player] <--> UI[Streamlit Interface]
+    UI <--> GE[Python Game Engine]
+    GE <--> WS[World State]
+    WS <--> DB[(SQLite Database)]
+    GE <--> LI[LLM Integration]
+    LI <--> LM[Language Model]
+```
+
+- The game engine controls rules and state changes.
+- The LLM generates narrative using relevant game context.
+
+---
+
+## World-state management and responsibilities
+
+**Structured world state**
+- Player location, inventory, and quest progress.
+- Character states, object ownership, and important events.
+
+| Application (deterministic) | LLM (delegated) |
+|---|---|
+| Validate player actions | Generate narrative |
+| Update world state | Generate dialogue |
+| Apply game rules | Describe environments |
+| Determine quest completion | Describe accepted events |
+
+The application controls game facts, while the LLM generates the story.
 
 ---
