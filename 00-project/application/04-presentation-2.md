@@ -89,14 +89,15 @@ The final LLM selection depends on cost, quality, and feasibility.
 
 ## Initial system architecture
 
+
 ```mermaid
-flowchart TD
-    P[Player] <--> UI[Streamlit Interface]
-    UI <--> GE[Python Game Engine]
+flowchart LR
+    P[Player] <--> UI[Streamlit]
+    UI <--> GE[Game Engine]
     GE <--> WS[World State]
-    WS <--> DB[(SQLite Database)]
+    WS <--> DB[(SQLite)]
     GE <--> LI[LLM Integration]
-    LI <--> LM[Language Model]
+    LI <--> LM[LLM]
 ```
 
 - The game engine controls rules and state changes.
@@ -107,8 +108,8 @@ flowchart TD
 ## World-state management and responsibilities
 
 **Structured world state**
-- Player location, inventory, and quest progress.
-- Character states, object ownership, and important events.
+
+- Tracks player progress, inventory, locations, characters, objects, and events.
 
 | Application (deterministic) | LLM (delegated) |
 |---|---|
@@ -120,3 +121,63 @@ flowchart TD
 The application controls game facts, while the LLM generates the story.
 
 ---
+
+## Context-management approaches
+
+| Approach A | Approach B |
+|---|---|
+| Conversation history | Structured world-state context |
+| Previous messages and actions | Selected relevant game facts |
+| Context grows with gameplay | Context focuses on current state |
+
+**Comparison conditions**
+- Same game engine and world-state model.
+- Same initial state and predefined player actions.
+- Comparable LLM settings.
+
+---
+
+## Evaluation methodology
+
+| Metric | Measurement |
+|---|---|
+| Consistency | Number and rate of narrative contradictions |
+| Token usage | Input and output tokens |
+| Scalability | Changes in consistency and token usage over longer sessions |
+
+**Evaluation process**
+- Run identical gameplay scenarios for both approaches.
+- Compare generated narratives against the expected world state.
+- Record contradictions before correction or retry.
+
+---
+
+## Semester-2 implementation plan
+
+| Weeks | Planned activities |
+|---|---|
+| 1–2 | Technology research and feasibility testing |
+| 3–4 | World-state model and game rules |
+| 5–6 | User interface and manual save/load |
+| 7–8 | LLM integration and error handling |
+| 9–10 | Context approaches and contradiction detection |
+| 11–12 | Automated testing and comparative evaluation |
+| 13–14 | Improvements, documentation, and final MVP |
+
+---
+
+## Open risks and next steps
+
+**Open risks**
+- LLM selection, cost, and availability.
+- World-state representation and context selection.
+- Incorrect or contradictory LLM responses.
+- Maintaining consistency during longer sessions.
+
+**Next steps**
+- Validate the proposed technologies through prototypes.
+- Finalise the world-state model and LLM integration.
+- Begin implementing the core game engine.
+
+---
+
