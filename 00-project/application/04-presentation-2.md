@@ -7,10 +7,6 @@ Project ID: 2026-OG-02
 
 ---
 
-[prmd.atom-forge.eu/docs](https://prmd.atom-forge.eu/docs)
-
----
-
 ## Specification summary
 
 **Problem and motivation**
