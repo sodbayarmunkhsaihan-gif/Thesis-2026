@@ -179,6 +179,25 @@ The updated information is provided to the LLM before generating the next part o
 
 The exact structure of the world-state model will be defined and tested during implementation.
 
+
+
+### Communication with the LLM
+
+The application will communicate with the selected language model through a separate LLM integration component.
+
+Before requesting narrative generation, the application prepares a context containing the relevant world state, previous important events, and the accepted player action.
+
+The context is included in a prompt that instructs the LLM to generate narrative text consistent with the provided game information.
+
+The LLM returns generated narrative content without directly modifying the stored world state.
+
+The application checks the response for selected types of contradictions before displaying it to the player.
+
+If the request fails or the response contains a detected contradiction, the application may request a corrected response or display an appropriate error message.
+
+The exact model, communication interface, prompt structure, and response-validation method will be defined during implementation.
+
+
 ### Deterministic and delegated responsibilities
 
 | Responsibility | Responsible component |
